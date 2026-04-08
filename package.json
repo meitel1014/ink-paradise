@@ -15,40 +15,29 @@
     "compatibleRange": "^2.0.0",
     "dashboardPanels": [
       {
-        "name": "control",
-        "title": "プレイヤー画面",
-        "file": "control.html",
-        "width": 4,
-        "workspace": "プレイヤー"
-      },
-      {
-        "name": "player-info",
-        "title": "チーム情報",
-        "file": "player-info.html",
-        "width": 4,
-        "workspace": "プレイヤー"
-      },
-      {
-        "name": "result",
-        "title": "結果発表",
-        "file": "result.html",
-        "width": 4,
-        "workspace": "結果発表"
-      },
-      {
-        "name": "csv-reload",
-        "title": "CSV リロード",
-        "file": "csv-reload.html",
+        "name": "block-select",
+        "title": "ブロック選択",
+        "file": "block-select.html",
         "width": 3,
-        "workspace": "設定"
+        "workspace": "順位表"
+      },
+      {
+        "name": "ranking-view",
+        "title": "順位表",
+        "file": "ranking-view.html",
+        "width": 5,
+        "workspace": "順位表"
+      },
+      {
+        "name": "reload",
+        "title": "順位表を更新",
+        "file": "reload.html",
+        "width": 3,
+        "workspace": "順位表"
       }
     ],
     "graphics": [
-      { "file": "player1.html", "width": 1920, "height": 1080 },
-      { "file": "player2.html", "width": 1920, "height": 1080 },
-      { "file": "player3.html", "width": 1920, "height": 1080 },
-      { "file": "player4.html", "width": 1920, "height": 1080 },
-      { "file": "result.html",  "width": 1920, "height": 1080 }
+      { "file": "ranking.html", "width": 1920, "height": 1080 }
     ]
   },
   "dependencies": {

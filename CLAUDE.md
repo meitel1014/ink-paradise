@@ -3,7 +3,8 @@
 ## プロジェクト概要
 
 NodeCG を用いたライブ配信グラフィック開発プロジェクト。
-**Salmon Party**（Splatoon 3 サーモンラン大会）向けの配信制御システム。
+**Splatoon 3 オフライン大会**（A/B 2 ブロック制）の個人順位表を管理・表示するシステム。
+試合結果は Google フォームで収集し、連動スプレッドシートから extension が取得する。
 
 ## 技術スタック
 
@@ -26,20 +27,43 @@ pnpm lint          # ESLint 実行
 
 ## アーキテクチャ概要
 
-NodeCG は **Dashboard**（管理画面）・**Graphics**（配信オーバーレイ）・**Extension**（Node.js バックエンド）の 3 コンポーネントで構成される。
-
-- **Replicant**: 3 コンポーネント間でリアルタイム同期される変数（SQLite 永続化）
-- **Message**: Dashboard/Graphics → Extension への命令（`sendMessage` / `listenFor`）
-
+NodeCG は **Dashboard**・**Graphics**・**Extension** の 3 コンポーネントで構成される。
 実装の詳細は [`src/CLAUDE.md`](src/CLAUDE.md) を参照。
+
+- **Replicant**: コンポーネント間でリアルタイム同期される状態
+- **Message**: Dashboard/Graphics → Extension への命令
+
+### データフロー
+
+1. 運営が Google フォームに試合結果（ブロック / 試合番号 / 対戦カード / α勝利本数）を入力
+2. Dashboard の「順位表を更新」ボタンで `reloadRankings` メッセージを送信
+3. Extension が Google Sheets API からフォーム回答を取得
+4. `data/Aブロックチーム情報.csv` / `Bブロックチーム情報.csv` と突き合わせ、試合ごとに各チームメンバーへ勝ち点を加算
+5. Replicant `rankingA` / `rankingB` に降順ソート済みの個人順位を書き込み
+6. Dashboard / Graphic は `selectedBlock` に応じた順位を表示
 
 ## データファイル
 
-すべての CSV は `data/` に配置する。仕様は [`data/README.md`](data/README.md) を参照。
+- `data/Aブロックチーム情報.csv`, `data/Bブロックチーム情報.csv`
+  - 列: `試合番号, チーム名, プレイヤー1, プレイヤー2, プレイヤー3, プレイヤー4`
+  - `チーム名` は「チームA」「チームB」… の形式。先頭の英字部分がフォームの対戦カード (`A vs B` 等) と対応する。
+
+## 外部設定 (`.env`)
+
+プロジェクトルートの `.env` に以下を記述する（`.gitignore` 対象）:
+
+```
+GOOGLE_API_KEY=...
+GOOGLE_SHEET_ID=...
+```
+
+- 対象スプレッドシートは「リンクを知っている全員（閲覧者）」に公開する必要がある（API キー認証のため）。
+- Extension は起動時と `reloadRankings` メッセージ受信時にシートを取得する。
 
 ## バンドル名
 
 `salmon-party-nodecg`（`package.json` の `name` および `bundleName.ts` で定義）
+※ 以前の別大会プロジェクトから継承された名前。変更する場合は両方を同時に更新する。
 
 ## 運用メモ
 

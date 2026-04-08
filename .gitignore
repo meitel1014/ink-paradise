@@ -35,6 +35,7 @@ db
 .temp
 
 # Data
+.env
 sample-data
 plan.md
 data

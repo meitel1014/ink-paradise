@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap');
+
+.ranking-overlay {
+  position: fixed;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  background: transparent;
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  color: #222222;
+}
+
+/* 縦4 × 横2 のグリッド。順位の数字は背景画像側で表示するため出さない。
+   位置は背景に合わせて調整してください。 */
+.ranking-grid {
+  position: absolute;
+  top: 220px;
+  left: 220px;
+  width: 1480px;
+  height: 780px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  column-gap: 80px;
+  row-gap: 24px;
+}
+
+.ranking-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 48px;
+  font-weight: 700;
+}
+
+.player-name {
+  font-size: 56px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.points {
+  font-size: 56px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,16 +1,9 @@
 /**
- * すべてのメッセージの型を定義するマップ
+ * すべてのメッセージの型マップ
  */
 export type MessageMap = {
-  setResultScreen: {
-    data: { scenarioNumber: number };
-    result: { success: boolean; error?: string };
-  };
-  reloadCsvData: {
-    result: { success: boolean; error?: string };
-  };
-  setPlayerScreenDirect: {
-    data: { teamName: string; players: [string, string, string, string]; rule: string };
+  /** Google フォーム回答シートを再読込して順位を再計算する */
+  reloadRankings: {
     result: { success: boolean; error?: string };
   };
 };

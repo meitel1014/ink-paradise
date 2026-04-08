@@ -6,26 +6,23 @@
 src/
 ├── browser/
 │   ├── dashboard/
-│   │   ├── control/       # シナリオ・チーム選択パネル（プレイヤー workspace）
-│   │   ├── player-info/   # チーム情報表示・編集・Graphic 適用パネル（プレイヤー workspace）
-│   │   ├── result/        # 結果発表シナリオ選択・適用パネル（結果発表 workspace）
-│   │   └── csv-reload/    # CSV 再読み込みパネル（設定 workspace）
+│   │   ├── block-select/   # A/Bブロック選択（順位表 workspace）
+│   │   ├── ranking-view/   # 選択ブロックの全順位表（順位表 workspace）
+│   │   └── reload/         # Google シート再読み込みボタン（順位表 workspace）
 │   ├── graphics/
-│   │   ├── player/        # PlayerGraphic.tsx + FitText.tsx（共通コンポーネント）
-│   │   ├── player1〜4/    # 各プレイヤー視点エントリ（index.tsx のみ）
-│   │   └── result/        # 結果発表画面
-│   ├── hooks/
-│   │   └── useReplicant.ts
+│   │   └── ranking/        # 配信画面に出す top 8 順位表（4x2 グリッド）
+│   ├── hooks/useReplicant.ts
 │   ├── global.css
 │   └── global.d.ts
 ├── extension/
-│   ├── index.ts           # エントリポイント
-│   ├── eventGraphics.ts   # メッセージハンドラ・ランキング計算
-│   └── csvLoader.ts       # CSV 読み込みユーティリティ
+│   ├── index.ts              # エントリポイント（Replicant 登録・メッセージ処理）
+│   ├── teamsLoader.ts        # data/*ブロックチーム情報.csv の読み込み
+│   ├── sheetsLoader.ts       # Google Sheets API からフォーム回答取得 + .env パーサ
+│   └── rankingCalculator.ts  # 試合結果 + チーム CSV → 個人順位
 ├── nodecg/
-│   ├── replicants.d.ts    # ReplicantMap（名前 → 型）
-│   └── messages.d.ts      # MessageMap（メッセージ名 → データ/結果型）
-└── schemas/               # Zod スキーマ定義（ビルド時に JSON Schema も生成）
+│   ├── replicants.d.ts       # ReplicantMap
+│   └── messages.d.ts         # MessageMap
+└── schemas/                  # Zod スキーマ（ビルド時に JSON Schema も生成）
 ```
 
 **ビルド成果物**（直接編集しない）: `/dashboard`, `/graphics`, `/extension`, `/shared`, `/schemas`
@@ -34,42 +31,40 @@ src/
 
 | 名前 | 型 | 用途 |
 |---|---|---|
-| `playerScreen` | `PlayerScreen` | 表示中のチーム名表示・プレイヤー4名・ルール |
-| `resultScreen` | `ResultScreen` | 表示中のシナリオ名・ルール・ランキング上位3 |
-| `broadcastSchedule` | `BroadcastSchedule` | 全シナリオ×全チームのエントリ一覧 |
-| `scenarioList` | `ScenarioList` | シナリオ一覧（順序: 前半 → 休憩企画 → 後半） |
-| `aggregationData` | `AggregationData` | 集計.csv の全行（ランキング計算用） |
-| `selectedPlayerRowIndex` | `number` | control パネルで選択中の broadcastSchedule インデックス |
+| `selectedBlock` | `'A' \| 'B'` | Graphic / ranking-view が表示する対象ブロック |
+| `rankingA` | `Ranking` | Aブロック個人順位（降順） |
+| `rankingB` | `Ranking` | Bブロック個人順位（降順） |
+| `lastLoadedAt` | `string \| null` | 最終シート取得時刻（ISO8601） |
+
+`Ranking` は `{ playerName: string; points: number }[]`。
 
 ## Message 一覧
 
 | 名前 | payload | 処理 |
 |---|---|---|
-| `setPlayerScreenDirect` | `{ teamName, players, rule }` | 渡された値をそのまま `playerScreen` に反映（player-info「適用」ボタン用） |
-| `setResultScreen` | `{ scenarioNumber: number }` | ランキング計算して `resultScreen` に反映 |
-| `reloadCsvData` | なし | CSV を再読み込みして全 Replicant を再同期 |
+| `reloadRankings` | なし | Google シートを再取得して `rankingA` / `rankingB` を再計算 |
 
-## Graphic 適用フロー（プレイヤー画面）
+## ランキング計算ロジック（`rankingCalculator.ts`）
 
-1. `control` パネルでシナリオ・チームを選択 → `selectedPlayerRowIndex` Replicant が更新される
-2. `player-info` パネルに選択チームの情報が自動ロードされる
-3. `player-info` パネルの「適用」ボタンを押すと Graphic が更新される（`setPlayerScreenDirect` メッセージ）
+- フォーム回答 1 行 = `{ block, matchNumber, alphaTeamLetter, bravoTeamLetter, alphaWins }`
+  - `bravoWins = 3 - alphaWins`（毎試合 3 バトル固定）
+- `teamIndex[block].get(matchNumber).get(letter)` からそのマッチで該当チームに所属していたプレイヤー 4 人を引く
+- 各プレイヤーに、そのチームが獲得した本数を加算
+- 最後に `points` 降順（同点時は CSV 初出現順）でソート
 
-## ランキング計算ロジック（`eventGraphics.ts`）
+## Google Sheets 取得（`sheetsLoader.ts`）
 
-| ルール | スコア | ソート |
+想定列（1 枚目のシート、先頭行ヘッダ）:
+
+| 列 | 内容 | 例 |
 |---|---|---|
-| `ローポイント` | 赤イクラ | 昇順 |
-| `赤乱獲` | 赤イクラ | 降順 |
-| それ以外 | 金イクラ | 降順 |
+| A | タイムスタンプ | — |
+| B | ブロック | `Aブロック` / `Bブロック` |
+| C | 何試合目 | `1試合目` … `4試合目` |
+| D | どのチームの対戦 | `A vs B` / `C vs D` / `E vs F` / `G vs H` |
+| E | アルファチーム取得本数 | `0` ～ `3` |
 
-## BroadcastRow の主要フィールド
-
-| フィールド | 内容 |
-|---|---|
-| `teamName` | 実際のチーム名 |
-| `displayTeamName` | Graphic に表示する名前。`配信卓.csv` の「シナリオ表示名」列が優先される |
-| `isBroadcastTable` | 配信卓として指定されたチームか（control パネルのデフォルト選択に使用） |
+API キー認証を使うため、対象シートは **「リンクを知っている全員に閲覧権限」** を付けること（そうでないと 403）。
 
 ## 新機能追加の標準フロー
 
@@ -88,17 +83,13 @@ const [value, setValue] = useReplicant('replicantName');
 // value: undefined（初期ロード中）→ 同期後に値が入る
 ```
 
-### Dashboard のローカルステート分離
-Replicant を直接編集せず、ローカルステートで編集して「適用」ボタンで反映する。
-選択変更時の初回ロードのみ `useRef` で制御する。
-
 ### Message 通信
 ```tsx
 // Dashboard 側
-await nodecg.sendMessage('messageName', payload);
+const result = await nodecg.sendMessage('reloadRankings');
 
 // Extension 側
-nodecg.listenFor('messageName', (data, ack) => {
+nodecg.listenFor('reloadRankings', (_, ack) => {
   if (ack && !ack.handled) ack(null, { success: true });
 });
 ```

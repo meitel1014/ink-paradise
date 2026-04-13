@@ -8,3 +8,8 @@ declare global {
   const nodecg: CreateNodecgInstance<BundleName, BundleConfig, ReplicantMap, MessageMap>;
 }
 
+declare module '*.png' {
+  const src: string;
+  export default src;
+}
+

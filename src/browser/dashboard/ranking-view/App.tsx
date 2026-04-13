@@ -33,7 +33,7 @@ export function App() {
           <tbody>
             {ranking.map((r, i) => (
               <tr key={r.playerName} className={i < 8 ? 'top' : ''}>
-                <td className="rank-col">{i + 1}</td>
+                <td className="rank-col">{r.rank}</td>
                 <td>{r.playerName}</td>
                 <td className="points-col">{r.points}</td>
               </tr>

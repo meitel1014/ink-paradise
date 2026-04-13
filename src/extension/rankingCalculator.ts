@@ -60,13 +60,22 @@ function buildBlockRanking(
     addScore(r.bravoTeamLetter, r.bravoWins);
   }
 
-  return [...points.entries()]
+  const sorted = [...points.entries()]
     .map(([playerName, pts]) => ({ playerName, points: pts }))
     .sort((a, b) => {
       if (b.points !== a.points) return b.points - a.points;
       // 同点時は CSV 初出現順で安定ソート
       return (firstSeenOrder.get(a.playerName) ?? 0) - (firstSeenOrder.get(b.playerName) ?? 0);
     });
+
+  // 同率順位を付与（Standard Competition Ranking: 1,2,2,5,...）
+  let currentRank = 1;
+  return sorted.map((entry, i) => {
+    if (i > 0 && entry.points !== sorted[i - 1].points) {
+      currentRank = i + 1;
+    }
+    return { rank: currentRank, ...entry };
+  });
 }
 
 export function calculateRankings(

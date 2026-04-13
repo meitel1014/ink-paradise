@@ -7,49 +7,52 @@
   height: 1080px;
   background: transparent no-repeat center / cover;
   font-family: 'M PLUS Rounded 1c', sans-serif;
-  color: #222222;
+  font-weight: 700;
 }
 
 /* 縦4 × 横2 のグリッド。column で埋めて左列=1〜4位、右列=5〜8位。
    位置は背景に合わせて調整してください。 */
 .ranking-grid {
   position: absolute;
-  top: 220px;
-  left: 220px;
-  width: 1480px;
+  top: 201px;
+  left: 101px;
+  width: 1705px;
   height: 780px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(4, 1fr);
   grid-auto-flow: column;
-  column-gap: 80px;
-  row-gap: 24px;
+  column-gap: 26px;
+  row-gap: 8px;
 }
 
 .ranking-cell {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 0 48px;
-  font-weight: 700;
+  gap: 70px;
+  padding: 0 60px;
 }
 
 .rank {
-  font-size: 56px;
+  font-size: 72pt;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .player-name {
   flex: 1;
-  font-size: 56px;
+  font-size: 32pt;
+  color: #3b3a3a;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding: 0 10px 0 0;
 }
 
 .points {
-  font-size: 56px;
+  font-size: 32pt;
+  color: #3b3a3a;
+  letter-spacing: 0.1em;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }

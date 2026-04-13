@@ -35,6 +35,7 @@
 
 .rank {
   font-size: 72pt;
+  color: #ffffff;
   white-space: nowrap;
   flex-shrink: 0;
 }

@@ -15,7 +15,7 @@ Splatoon 3 オフライン大会「Ink Paradise」向けの NodeCG 配信グラ�
 2. PowerShell で展開先のフォルダに移動
 
 ```powershell
-cd C:\Users\<ユーザー名>\Downloads\dezifes-node
+cd C:\Users\<ユーザー名>\Downloads\ink-paradise
 ```
 
 ### 2. Node.js と git のインストール

@@ -13,7 +13,7 @@ export type TeamIndex = Map<number, Map<string, string[]>>;
 
 function parseCSV(content: string): string[][] {
   return content
-    .replace(/^﻿/, '')
+    .replace(/^\uFEFF/, '')
     .split(/\r?\n/)
     .map((line) => line.trimEnd())
     .filter((line) => line.length > 0)

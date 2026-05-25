@@ -14,23 +14,23 @@
    位置は背景に合わせて調整してください。 */
 .ranking-grid {
   position: absolute;
-  top: 80px;
-  left: 101px;
-  width: 1705px;
-  height: 920px;
+  top: 210px;
+  left: 109px;
+  width: 1702px;
+  height: 762px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(6, 1fr);
   grid-auto-flow: column;
   column-gap: 26px;
-  row-gap: 8px;
+  row-gap: 18px;
 }
 
 .ranking-cell {
   display: flex;
   align-items: center;
-  gap: 40px;
-  padding: 0 60px;
+  gap: 20px;
+  padding: 0 70px 0 32px;
 }
 
 .rank {
@@ -42,18 +42,18 @@
 
 .player-name {
   flex: 1;
-  font-size: 26pt;
+  font-size: 32pt;
   color: #3b3a3a;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 0 10px 0 0;
+  padding: 0 10px 0 30px;
 }
 
 .points {
-  font-size: 26pt;
+  font-size: 32pt;
   color: #3b3a3a;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.15em;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }

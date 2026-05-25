@@ -14,10 +14,10 @@
    位置は背景に合わせて調整してください。 */
 .ranking-grid {
   position: absolute;
-  top: 210px;
-  left: 109px;
+  top: 211px;
+  left: 110px;
   width: 1702px;
-  height: 762px;
+  height: 760px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(6, 1fr);
@@ -34,7 +34,7 @@
 }
 
 .rank {
-  font-size: 52pt;
+  font-size: 50pt;
   color: #ffffff;
   white-space: nowrap;
   flex-shrink: 0;

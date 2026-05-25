@@ -1,13 +1,11 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import type { Block } from '../schemas';
 
 /** フォーム回答 1 行 */
 export interface MatchResult {
-  block: Block;
-  matchNumber: number; // 1..4
-  alphaTeamLetter: string; // "A", "C", "E", "G"
-  bravoTeamLetter: string; // "B", "D", "F", "H"
+  matchNumber: number; // 1..5
+  alphaTeamLetter: string; // "A", "C", "E"
+  bravoTeamLetter: string; // "B", "D", "F"
   alphaWins: number; // 0..3
   bravoWins: number; // 0..3
 }
@@ -38,13 +36,6 @@ export function loadDotEnv(rootDir: string): Record<string, string> {
   }
 }
 
-function parseBlock(raw: string): Block | null {
-  const s = raw.trim();
-  if (s.startsWith('A')) return 'A';
-  if (s.startsWith('B')) return 'B';
-  return null;
-}
-
 function parseMatchNumber(raw: string): number | null {
   const m = raw.match(/(\d+)/);
   return m ? Number(m[1]) : null;
@@ -61,10 +52,9 @@ function parsePair(raw: string): [string, string] | null {
  *
  * 想定列（シート 1 枚目・先頭行ヘッダ）:
  *   A: タイムスタンプ
- *   B: ブロック
- *   C: 何試合目
- *   D: どのチームの対戦
- *   E: アルファチームの取得本数
+ *   B: 何試合目
+ *   C: どのチームの対戦
+ *   D: アルファチームの取得本数
  *
  * シートが「リンクを知っている全員が閲覧可」にされていないと API キー認証は 403 になる。
  */
@@ -72,7 +62,7 @@ export async function fetchMatchResults(
   sheetId: string,
   apiKey: string,
 ): Promise<MatchResult[]> {
-  const range = 'A:E';
+  const range = 'A:D';
   const url =
     `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}` +
     `/values/${encodeURIComponent(range)}?key=${encodeURIComponent(apiKey)}`;
@@ -88,16 +78,14 @@ export async function fetchMatchResults(
 
   const results: MatchResult[] = [];
   for (const row of rows.slice(1)) {
-    // row: [timestamp, block, matchNumber, pair, alphaWins]
-    if (row.length < 5) continue;
-    const block = parseBlock(row[1] ?? '');
-    const matchNumber = parseMatchNumber(row[2] ?? '');
-    const pair = parsePair(row[3] ?? '');
-    const alphaWins = Number((row[4] ?? '').trim());
-    if (!block || !matchNumber || !pair) continue;
+    // row: [timestamp, matchNumber, pair, alphaWins]
+    if (row.length < 4) continue;
+    const matchNumber = parseMatchNumber(row[1] ?? '');
+    const pair = parsePair(row[2] ?? '');
+    const alphaWins = Number((row[3] ?? '').trim());
+    if (!matchNumber || !pair) continue;
     if (!Number.isFinite(alphaWins) || alphaWins < 0 || alphaWins > 3) continue;
     results.push({
-      block,
       matchNumber,
       alphaTeamLetter: pair[0],
       bravoTeamLetter: pair[1],

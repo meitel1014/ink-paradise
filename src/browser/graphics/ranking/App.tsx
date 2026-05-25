@@ -1,27 +1,17 @@
 import { useReplicant } from '../../hooks/useReplicant';
 import './style.css';
-import bgA from '../../../../resources/A_ranking.png';
-import bgB from '../../../../resources/B_ranking.png';
 
-const TOP_N = 8;
+const TOP_N = 12;
 
 export function RankingGraphic() {
-  const [selectedBlock] = useReplicant('selectedBlock');
-  const [rankingA] = useReplicant('rankingA');
-  const [rankingB] = useReplicant('rankingB');
+  const [ranking] = useReplicant('ranking');
 
-  const ranking = selectedBlock === 'B' ? rankingB : rankingA;
   const top = (ranking ?? []).slice(0, TOP_N);
-  // 常に 8 枠表示（足りなければ空セル）
+  // 常に 12 枠表示（足りなければ空セル）
   const slots = Array.from({ length: TOP_N }, (_, i) => top[i] ?? null);
 
-  const bgImage = selectedBlock === 'B' ? bgB : bgA;
-
   return (
-    <div
-      className="ranking-overlay"
-      style={{ backgroundImage: `url(${bgImage})` }}
-    >
+    <div className="ranking-overlay">
       <div className="ranking-grid">
         {slots.map((entry, i) => (
           <div key={i} className="ranking-cell">

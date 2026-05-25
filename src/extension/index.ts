@@ -11,9 +11,7 @@ export default (nodecg: NodeCG) => {
   // __dirname = <bundle>/extension → 1 つ上がバンドルルート
   const bundlePath = resolve(__dirname, '..');
 
-  nodecg.Replicant('selectedBlock', { defaultValue: 'A' });
-  const rankingARep = nodecg.Replicant('rankingA', { defaultValue: [] });
-  const rankingBRep = nodecg.Replicant('rankingB', { defaultValue: [] });
+  const rankingRep = nodecg.Replicant('ranking', { defaultValue: [] });
   const lastLoadedAtRep = nodecg.Replicant('lastLoadedAt', { defaultValue: null });
 
   const env = loadDotEnv(bundlePath);
@@ -27,13 +25,11 @@ export default (nodecg: NodeCG) => {
   async function reload(): Promise<void> {
     const teamIndex = loadTeamIndex(`${bundlePath}/data`);
     const results = sheetId && apiKey ? await fetchMatchResults(sheetId, apiKey) : [];
-    const { rankingA, rankingB, warnings } = calculateRankings(results, teamIndex);
-    rankingARep.value = rankingA;
-    rankingBRep.value = rankingB;
+    const { ranking, warnings } = calculateRankings(results, teamIndex);
+    rankingRep.value = ranking;
     lastLoadedAtRep.value = new Date().toISOString();
     log.info(
-      `Rankings updated: A=${rankingA.length} players, B=${rankingB.length} players, ` +
-        `${results.length} match results`,
+      `Rankings updated: ${ranking.length} players, ${results.length} match results`,
     );
     for (const w of warnings) log.warn(w.message);
   }

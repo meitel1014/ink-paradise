@@ -1,4 +1,4 @@
-import type { Block, Ranking } from '../schemas';
+import type { Ranking } from '../schemas';
 import type { MatchResult } from './sheetsLoader';
 import type { TeamIndex } from './teamsLoader';
 
@@ -7,13 +7,11 @@ export interface CalcWarning {
 }
 
 export interface CalcOutput {
-  rankingA: Ranking;
-  rankingB: Ranking;
+  ranking: Ranking;
   warnings: CalcWarning[];
 }
 
-function buildBlockRanking(
-  block: Block,
+function buildRanking(
   results: MatchResult[],
   teamIndex: TeamIndex,
   warnings: CalcWarning[],
@@ -22,8 +20,8 @@ function buildBlockRanking(
   const firstSeenOrder = new Map<string, number>();
   let order = 0;
 
-  // そのブロックに登録されている全プレイヤーを 0 点で初期化（未参加者も表示に出せる）
-  for (const [, teams] of teamIndex[block]) {
+  // CSVに登録されている全プレイヤーを 0 点で初期化（未参加者も表示に出せる）
+  for (const [, teams] of teamIndex) {
     for (const [, players] of teams) {
       for (const p of players) {
         if (!points.has(p)) {
@@ -35,11 +33,10 @@ function buildBlockRanking(
   }
 
   for (const r of results) {
-    if (r.block !== block) continue;
-    const matchTeams = teamIndex[block].get(r.matchNumber);
+    const matchTeams = teamIndex.get(r.matchNumber);
     if (!matchTeams) {
       warnings.push({
-        message: `${block}ブロック: 試合 ${r.matchNumber} のチーム情報がCSVに存在しません`,
+        message: `試合 ${r.matchNumber} のチーム情報がCSVに存在しません`,
       });
       continue;
     }
@@ -47,7 +44,7 @@ function buildBlockRanking(
       const players = matchTeams.get(letter);
       if (!players) {
         warnings.push({
-          message: `${block}ブロック 試合${r.matchNumber}: チーム${letter} がCSVに存在しません`,
+          message: `試合${r.matchNumber}: チーム${letter} がCSVに存在しません`,
         });
         return;
       }
@@ -84,8 +81,7 @@ export function calculateRankings(
 ): CalcOutput {
   const warnings: CalcWarning[] = [];
   return {
-    rankingA: buildBlockRanking('A', results, teamIndex, warnings),
-    rankingB: buildBlockRanking('B', results, teamIndex, warnings),
+    ranking: buildRanking(results, teamIndex, warnings),
     warnings,
   };
 }

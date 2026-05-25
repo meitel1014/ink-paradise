@@ -5,36 +5,36 @@
   inset: 0;
   width: 1920px;
   height: 1080px;
-  background: transparent no-repeat center / cover;
+  background: transparent;
   font-family: 'M PLUS Rounded 1c', sans-serif;
   font-weight: 700;
 }
 
-/* 縦4 × 横2 のグリッド。column で埋めて左列=1〜4位、右列=5〜8位。
+/* 縦6 × 横2 のグリッド。column で埋めて左列=1〜6位、右列=7〜12位。
    位置は背景に合わせて調整してください。 */
 .ranking-grid {
   position: absolute;
-  top: 201px;
-  left: 101px;
-  width: 1705px;
-  height: 780px;
+  top: 211px;
+  left: 110px;
+  width: 1702px;
+  height: 760px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(4, 1fr);
+  grid-template-rows: repeat(6, 1fr);
   grid-auto-flow: column;
   column-gap: 26px;
-  row-gap: 8px;
+  row-gap: 18px;
 }
 
 .ranking-cell {
   display: flex;
   align-items: center;
-  gap: 70px;
-  padding: 0 60px;
+  gap: 20px;
+  padding: 0 70px 0 32px;
 }
 
 .rank {
-  font-size: 72pt;
+  font-size: 50pt;
   color: #ffffff;
   white-space: nowrap;
   flex-shrink: 0;
@@ -47,13 +47,13 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 0 10px 0 0;
+  padding: 0 10px 0 30px;
 }
 
 .points {
   font-size: 32pt;
   color: #3b3a3a;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.15em;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }

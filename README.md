@@ -3,23 +3,75 @@
 Splatoon 3 オフライン大会「Ink Paradise」向けの NodeCG 配信グラフィックシステムです。
 6 チーム総当たり戦の個人順位表を、Google フォームの試合結果から自動集計してダッシュボード・Graphic に表示します。
 
+## 会場 PC セットアップ手順（Windows 11）
 
-## 必要環境
+開発環境が入っていない素の Windows PC で動かすための手順です。
 
-- Node.js v22 以上
-- pnpm（corepack で有効化）
+### 1. このリポジトリの準備
 
-```bash
-corepack enable
-corepack prepare pnpm@latest --activate
+1. リポジトリの ZIP をダウンロードして展開（画面右上の「<> Code」→「Download ZIP」）
+<img width="400" alt="image" src="https://github.com/user-attachments/assets/ef9b37c6-9a9c-4a6e-934f-3fbf5e231de7" />
+
+2. PowerShell で展開先のフォルダに移動
+
+```powershell
+cd C:\Users\<ユーザー名>\Downloads\dezifes-node
 ```
 
+### 2. Node.js と git のインストール
 
-## セットアップ
+Node.js
+1. https://nodejs.org/ にアクセスし、**v24 LTS**（推奨版）のインストーラーをダウンロード
+2. インストーラーを実行（設定はすべてデフォルトのまま「Next」で OK）
+3. インストール完了後、**PowerShell** を開いて以下を実行し、バージョンが表示されれば成功
 
-```bash
+```powershell
+node -v
+# v24.x.x と表示されれば OK
+```
+
+git
+1. https://git-scm.com/install/windows にアクセスし、インストーラーをダウンロード
+2. インストーラーを実行
+インストール中、「Windows Explorer Extension」のチェックを外すこと
+その他の設定はすべてデフォルトのまま「Next」で OK
+
+### 3. pnpm の有効化
+
+Node.js に同梱されている Corepack で pnpm を有効化します。PowerShell で実行してください。
+
+```powershell
+corepack enable
+```
+
+> **エラーが出る場合**: PowerShell を **管理者として実行** してからもう一度 `corepack enable` を試してください。
+
+### 4. 依存関係のインストール
+
+```powershell
 pnpm install
+```
+
+```powershell
+pnpm approve-builds
+```
+
+実行できない場合こちらを参照。
+> https://qiita.com/araiWorks/items/6964e85a73bff3ff705c
+
+初回は数分かかります。
+
+### 5. ビルド
+
+```powershell
 pnpm build
+```
+
+エラーなく完了すれば準備完了です。
+
+### 6. 起動
+
+```powershell
 npx nodecg start
 ```
 

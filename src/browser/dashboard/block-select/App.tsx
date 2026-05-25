@@ -1,27 +1,5 @@
-import { useReplicant } from '../../hooks/useReplicant';
-import type { Block } from '../../../schemas';
-import './style.css';
-
-const BLOCKS: Block[] = ['A', 'B'];
-
+// このパネルは廃止されました（A/Bブロック制から6チーム総当たり制へ変更）。
+// package.json の dashboardPanels から登録が削除済みのため、NodeCG には表示されません。
 export function App() {
-  const [selectedBlock, setSelectedBlock] = useReplicant('selectedBlock');
-
-  return (
-    <div className="container">
-      <span className="section-title">表示するブロック</span>
-      <div className="block-row">
-        {BLOCKS.map((b) => (
-          <button
-            key={b}
-            type="button"
-            className={`block-button${selectedBlock === b ? ' block-button--active' : ''}`}
-            onClick={() => setSelectedBlock(b)}
-          >
-            {b}ブロック
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+  return null;
 }

@@ -2,18 +2,13 @@ import { useReplicant } from '../../hooks/useReplicant';
 import './style.css';
 
 export function App() {
-  const [selectedBlock] = useReplicant('selectedBlock');
-  const [rankingA] = useReplicant('rankingA');
-  const [rankingB] = useReplicant('rankingB');
+  const [ranking] = useReplicant('ranking');
   const [lastLoadedAt] = useReplicant('lastLoadedAt');
-
-  const ranking = selectedBlock === 'B' ? rankingB : rankingA;
-  const blockLabel = selectedBlock ?? 'A';
 
   return (
     <div className="container">
       <div className="header">
-        <span className="title">{blockLabel}ブロック 順位表</span>
+        <span className="title">順位表</span>
         {lastLoadedAt && (
           <span className="updated">更新: {new Date(lastLoadedAt).toLocaleTimeString()}</span>
         )}
@@ -32,7 +27,7 @@ export function App() {
           </thead>
           <tbody>
             {ranking.map((r, i) => (
-              <tr key={r.playerName} className={i < 8 ? 'top' : ''}>
+              <tr key={r.playerName} className={i < 12 ? 'top' : ''}>
                 <td className="rank-col">{r.rank}</td>
                 <td>{r.playerName}</td>
                 <td className="points-col">{r.points}</td>

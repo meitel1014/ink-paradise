@@ -15,13 +15,6 @@
     "compatibleRange": "^2.0.0",
     "dashboardPanels": [
       {
-        "name": "block-select",
-        "title": "ブロック選択",
-        "file": "block-select.html",
-        "width": 3,
-        "workspace": "順位表"
-      },
-      {
         "name": "ranking-view",
         "title": "順位表",
         "file": "ranking-view.html",

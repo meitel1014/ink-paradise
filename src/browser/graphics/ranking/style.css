@@ -30,7 +30,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 0 70px 0 32px;
+  padding: 0 70px 0 6px;
 }
 
 .rank {
@@ -38,6 +38,9 @@
   color: #ffffff;
   white-space: nowrap;
   flex-shrink: 0;
+  width: 90px;
+  text-align: center;
+  letter-spacing: -0.1em;
 }
 
 .player-name {

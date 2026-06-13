@@ -14,6 +14,7 @@ export interface CalcOutput {
 function buildRanking(
   results: MatchResult[],
   teamIndex: TeamIndex,
+  guestSet: Set<string>,
   warnings: CalcWarning[],
 ): Ranking {
   const points = new Map<string, number>();
@@ -66,22 +67,32 @@ function buildRanking(
     });
 
   // 同率順位を付与（Standard Competition Ranking: 1,2,2,5,...）
-  let currentRank = 1;
-  return sorted.map((entry, i) => {
-    if (i > 0 && entry.points !== sorted[i - 1].points) {
-      currentRank = i + 1;
+  // ゲストは順位カウントの対象外とし、rank は null にする
+  let currentRank = 0;
+  let rankedCount = 0;
+  let prevPoints: number | null = null;
+  return sorted.map((entry) => {
+    const isGuest = guestSet.has(entry.playerName);
+    if (isGuest) {
+      return { rank: null, isGuest, ...entry };
     }
-    return { rank: currentRank, ...entry };
+    if (prevPoints === null || entry.points !== prevPoints) {
+      currentRank = rankedCount + 1;
+    }
+    rankedCount++;
+    prevPoints = entry.points;
+    return { rank: currentRank, isGuest, ...entry };
   });
 }
 
 export function calculateRankings(
   results: MatchResult[],
   teamIndex: TeamIndex,
+  guestSet: Set<string>,
 ): CalcOutput {
   const warnings: CalcWarning[] = [];
   return {
-    ranking: buildRanking(results, teamIndex, warnings),
+    ranking: buildRanking(results, teamIndex, guestSet, warnings),
     warnings,
   };
 }

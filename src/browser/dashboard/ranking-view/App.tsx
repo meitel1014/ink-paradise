@@ -27,8 +27,13 @@ export function App() {
           </thead>
           <tbody>
             {ranking.map((r, i) => (
-              <tr key={r.playerName} className={i < 12 ? 'top' : ''}>
-                <td className="rank-col">{r.rank}</td>
+              <tr
+                key={r.playerName}
+                className={[i < 12 ? 'top' : '', r.isGuest ? 'guest' : '']
+                  .filter(Boolean)
+                  .join(' ')}
+              >
+                <td className="rank-col">{r.rank ?? '-'}</td>
                 <td>{r.playerName}</td>
                 <td className="points-col">{r.points}</td>
               </tr>

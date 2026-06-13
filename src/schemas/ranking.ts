@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
 export const rankingEntrySchema = z.object({
-  rank: z.number(),
+  rank: z.number().nullable(),
   playerName: z.string(),
   points: z.number(),
+  isGuest: z.boolean(),
 });
 
 export const rankingSchema = z.array(rankingEntrySchema).default([]);

@@ -1,6 +1,7 @@
 import { resolve } from 'path';
 import type { NodeCG } from './nodecg';
 import { loadTeamIndex } from './teamsLoader';
+import { loadGuestSet } from './guestsLoader';
 import { fetchMatchResults, loadDotEnv } from './sheetsLoader';
 import { calculateRankings } from './rankingCalculator';
 
@@ -24,8 +25,9 @@ export default (nodecg: NodeCG) => {
 
   async function reload(): Promise<void> {
     const teamIndex = loadTeamIndex(`${bundlePath}/data`);
+    const guestSet = loadGuestSet(`${bundlePath}/data`);
     const results = sheetId && apiKey ? await fetchMatchResults(sheetId, apiKey) : [];
-    const { ranking, warnings } = calculateRankings(results, teamIndex);
+    const { ranking, warnings } = calculateRankings(results, teamIndex, guestSet);
     rankingRep.value = ranking;
     lastLoadedAtRep.value = new Date().toISOString();
     log.info(

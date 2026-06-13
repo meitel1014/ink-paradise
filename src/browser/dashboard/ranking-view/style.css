@@ -54,6 +54,11 @@
   font-weight: 600;
 }
 
+.rankings-table tr.guest td {
+  color: #666666;
+  font-style: italic;
+}
+
 .rank-col {
   width: 48px;
   text-align: right;
